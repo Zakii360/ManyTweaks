@@ -1,32 +1,74 @@
-name: build
+name: Build Chrome and Firefox extensions
+
 on:
   push:
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: xvfb-run -a npm run e2e
-      # Keep the existing Chrome build and artifact unchanged.
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          name: ManyTweaks
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Install Chromium for end-to-end tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: xvfb-run -a npm run e2e
+
+      # Keep the existing Chrome build and artifact flow.
+      - name: Build Chrome package
+        run: npm run build
+
+      - name: Upload Chrome package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ManyTweaks-Chrome
           path: dist/ManyTweaks-*.zip
           if-no-files-found: error
-      # Build and validate Firefox separately without changing src/manifest.json.
-      - run: npm run build:firefox
-      - run: npm run validate:firefox
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ManyTweaks-Firefox-AMO
-          path: dist/ManyTweaks-Firefox-*.zip
-          if-no-files-found: error
           retention-days: 30
+
+      - name: Read extension version
+        id: version
+        shell: bash
+        run: echo "value=$(node -p 'require("./src/manifest.json").version')" >> "$GITHUB_OUTPUT"
+
+      # The Firefox builder creates one AMO-ready ZIP with manifest.json at its root.
+      - name: Build Firefox package
+        run: npm run build:firefox
+
+      - name: Validate Firefox package
+        run: npm run validate:firefox
+
+      # GitHub Actions artifacts wrap ZIPs inside a second ZIP. Publish this
+      # package as a Release asset so users download the real extension ZIP.
+      - name: Publish direct Firefox ZIP download
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: manytweaks-firefox-v${{ steps.version.outputs.value }}
+          name: ManyTweaks Firefox ${{ steps.version.outputs.value }}
+          body: |
+            Download `ManyTweaks-Firefox-${{ steps.version.outputs.value }}.zip` from Assets below.
+
+            This is the single extension ZIP for temporary Firefox testing and AMO submission. Do not download the automatically generated "Source code" archives.
+          files: dist/ManyTweaks-Firefox-${{ steps.version.outputs.value }}.zip
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: false
