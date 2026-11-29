@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "ManyTweaks",
+  "short_name": "ManyTweaks",
+  "version": "1.0.0",
+  "description": "Change how any website looks: fonts, dark or light mode, hidden elements and more. Saved per site.",
+  "minimum_chrome_version": "110",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "ManyTweaks",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "options_ui": { "page": "options/options.html", "open_in_tab": true },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": { "default": "Alt+Shift+M" },
+      "description": "Open or close the ManyTweaks panel"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["shared/engine.js", "shared/quicktweaks.js", "content/core.js", "content/picker.js", "content/panel.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

@@ -1,0 +1,15 @@
+:root { --bg:#fff; --fg:#1d1f21; --muted:#6a7077; --line:#e0e3e6; --btn:#f0f1f3; --btn2:#e4e6e9; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1c1e; --fg:#e8e9ea; --muted:#9a9ea3; --line:#33363a; --btn:#2d2f33; --btn2:#383b40; } }
+html { color-scheme: light dark; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 32px 20px; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+h2 { margin: 28px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.lead, .muted { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 8px 6px; border-bottom: 1px solid var(--line); }
+td.what { color: var(--muted); }
+td.act { text-align: right; width: 1%; white-space: nowrap; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: var(--btn); padding: 6px 12px; border-radius: 6px; }
+button:hover { background: var(--btn2); }
+.row { display: flex; gap: 8px; }

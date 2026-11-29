@@ -1,7 +1,52 @@
 # ManyTweaks
 
+The new "Ask YouTube" button is unwanted. What if you could remove it? ManyTweaks lets you.
 
+Want LinkedIn in dark mode, but every extension that claims to do it ruins the layout? ManyTweaks flips the page and lets you mark the groups of elements that should keep their own colours, so the UI reacts correctly.
 
-The new `Ask YouTube` button on YouTube is unwanted. So what if you could remove it? ManyTweaks allows you to do exactly that! Want to change your LinkedIn to dark mode but every extension that claims to do it ruins the UI? Now you can tweak every element group to react correctly! Want to change the font on a site? Now you can! And all these changes aren't wasting your time every visit - they cache right onto your computer!
---
-ManyTweaks will also have basic things that the community likes as quick toggles so you don't have to edit the website so much.
+Want a different font on a site? Pick one. None of it is redone on every visit: your choices are saved on your computer and applied the moment the page starts loading.
+
+There are also QuickTweaks: one-click switches for things people commonly want gone (Shorts, cookie banners, promoted posts, AI panels, newsletter pop-ups and more), so you rarely have to edit a site by hand.
+
+## What it does
+
+- **Dark or light mode per site.** Auto, dark, or light. Dark mode flips the page, then flips pictures and video back. If a part of a site looks wrong, pick it and choose "keep its own colours". Auto mode samples the page background so already-dark sites are left alone.
+- **Fonts.** Family, size, line height, letter spacing, weight. Code and icon fonts are left alone so icons don't turn into boxes.
+- **Remove elements.** Click anything to hide it, or pick a whole group of similar items. Undo from the panel.
+- **Page options.** Zoom, max width, no animations, flatten sticky headers, underline or highlight links, hide images, allow copy and paste.
+- **QuickTweaks.** Ready-made switches, grouped by site, each with a "recommended" set.
+- **Saved per site or for everywhere.** A site's settings override your global ones. Everything is stored in `chrome.storage.local`. Nothing leaves your device, and there are no network permissions.
+
+Open the panel with **Alt+Shift+M**, the toolbar button, or the small edge tab (can be turned off).
+
+## Install (unpacked)
+
+```
+npm install
+npm run build        # writes dist/ManyTweaks-<version>.zip
+```
+
+Or load `src/` directly: `chrome://extensions` → Developer mode → Load unpacked.
+
+## Test
+
+```
+npm test             # unit tests for the settings and CSS engine
+npm run e2e          # loads the extension in Chromium via Playwright
+```
+
+The browser tests need `npx playwright install chromium` the first time.
+
+## How it works
+
+`src/shared/engine.js` merges defaults, global and per-site settings and turns them into one stylesheet. `src/content/core.js` applies it at `document_start` through an adopted stylesheet (works on pages with a strict CSP). The panel is a shadow-DOM component, so site styles can't break it.
+
+## Limits
+
+- QuickTweak selectors target live sites that change their markup. They are best-effort and will go stale; if one stops working, use the element picker or open an issue.
+- Dark mode is an inversion filter, not a re-theme. It is good on most sites, and the keep-colours groups handle the rest.
+- Works on http and https pages only (not `chrome://` pages or the Chrome Web Store).
+
+## License
+
+MIT, © 2026 360Digital, Co.

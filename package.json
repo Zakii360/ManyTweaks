@@ -1,0 +1,13 @@
+{
+  "name": "manytweaks",
+  "version": "1.0.0",
+  "description": "Chrome (MV3) extension: per-site fonts, dark/light mode, hidden elements and QuickTweaks, saved locally.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "e2e": "node e2e/run.js",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": { "playwright": "^1.48.0" }
+}
