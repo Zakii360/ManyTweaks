@@ -1,4 +1,8 @@
-# ManyTweaks
+<div align="center">
+  <h1>ManyTweaks</h1>
+  <img width="128" height="128" alt="ManyTweaks logo" src="https://github.com/user-attachments/assets/da7e9124-5397-45a8-89c5-0679a881a441" />
+</div>
+
 
 The new "Ask YouTube" button is unwanted. What if you could remove it? ManyTweaks lets you.
 
