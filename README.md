@@ -64,4 +64,4 @@ npm run build:firefox
 npm run validate:firefox
 ```
 
-The AMO upload archive is written to `dist/ManyTweaks-Firefox-1.0.0.zip` (the version follows `src/manifest.json`). It targets Firefox 140+ and declares that no data is collected or transmitted. Test the archive in Firefox before submitting it.
+The AMO upload archive is written to `dist/ManyTweaks-Firefox-1.0.0.zip` (the version follows `src/manifest.json`). It targets Firefox 140+ and declares that no data is collected or transmitted. GitHub Actions publishes this ZIP directly as a Firefox Release asset, not as a nested Actions artifact. Test the archive in Firefox before submitting it. Keep the GUID Gecko add-on ID unchanged after submitting to AMO.

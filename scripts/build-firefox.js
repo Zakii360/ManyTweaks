@@ -19,7 +19,7 @@ manifest.background = { scripts: ['background.js'] };
 delete manifest.minimum_chrome_version;
 manifest.browser_specific_settings = {
   gecko: {
-    id: 'manytweaks@360-search.com',
+    id: '{71fab557-4862-4ecc-b909-92cdf0b777ba}',
     strict_min_version: '140.0',
     data_collection_permissions: { required: ['none'] }
   }
