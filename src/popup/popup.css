@@ -18,3 +18,4 @@ button.main { background: var(--acc); color: var(--accfg); font-weight: 600; }
 .sw[aria-checked="true"] i { transform: translateX(14px); }
 .hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .error { color: var(--bad); margin: 8px 0 0; }
+.credit a { color: inherit; }

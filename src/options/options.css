@@ -13,3 +13,5 @@ td.act { text-align: right; width: 1%; white-space: nowrap; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: var(--btn); padding: 6px 12px; border-radius: 6px; }
 button:hover { background: var(--btn2); }
 .row { display: flex; gap: 8px; }
+.credit { margin-top: 24px; }
+.credit a { color: inherit; }

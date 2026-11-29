@@ -50,3 +50,5 @@ The browser tests need `npx playwright install chromium` the first time.
 ## License
 
 MIT, © 2026 360Digital, Co.
+
+Made with 💖 by Zaki ([Zakii360](https://github.com/Zakii360) on GitHub).

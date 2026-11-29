@@ -57,6 +57,9 @@ li .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li small{color:var(--muted)}
 .empty{color:var(--muted);margin:0 0 10px}
 footer{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+/* credit line */
+.credit{padding:0 12px 8px;color:var(--muted);font-size:11px;text-align:center}
+.credit a{color:inherit}
 footer button{border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
 .note{color:var(--muted);font-size:12px;margin:6px 0 0}
 .tab{position:fixed;top:40%;right:0;z-index:2147483646;width:7px;height:56px;border:0;border-radius:6px 0 0 6px;background:var(--acc);opacity:.35;padding:0;transition:width .12s,opacity .12s;display:none}
@@ -380,7 +383,8 @@ footer button{border:0;background:none;color:var(--muted);text-decoration:underl
     panel = h('div', { class: 'panel', role: 'dialog', 'aria-label': 'ManyTweaks' },
       h('header', {}, h('span', { class: 'host' }, RT.host || 'This page'), siteSwitch, close),
       nav, body,
-      h('footer', {}, h('span', {}, 'Saved automatically'), reset));
+      h('footer', {}, h('span', {}, 'Saved automatically'), reset),
+      h('div', { class: 'credit' }, 'Made with 💖 by ', h('a', { href: 'https://github.com/Zakii360', target: '_blank', rel: 'noopener' }, 'Zaki'), ' (Zakii360 on GitHub)'));
     tabBtn = h('button', { class: 'tab', type: 'button', 'aria-label': 'Open ManyTweaks', title: 'ManyTweaks (Alt+Shift+M)' });
     tabBtn.addEventListener('click', () => api.open());
 
