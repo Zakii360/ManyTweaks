@@ -14,8 +14,19 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: xvfb-run -a npm run e2e
+      # Keep the existing Chrome build and artifact unchanged.
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: ManyTweaks
-          path: dist/*.zip
+          path: dist/ManyTweaks-*.zip
+          if-no-files-found: error
+      # Build and validate Firefox separately without changing src/manifest.json.
+      - run: npm run build:firefox
+      - run: npm run validate:firefox
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ManyTweaks-Firefox-AMO
+          path: dist/ManyTweaks-Firefox-*.zip
+          if-no-files-found: error
+          retention-days: 30
