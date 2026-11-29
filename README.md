@@ -52,3 +52,16 @@ The browser tests need `npx playwright install chromium` the first time.
 MIT, © 2026 360Digital, Co.
 
 Made with 💖 by Zaki ([Zakii360](https://github.com/Zakii360) on GitHub).
+
+
+## Firefox / AMO build
+
+The Firefox package is built separately so the Chrome manifest remains unchanged. Use Node.js 20 or later:
+
+```sh
+npm test
+npm run build:firefox
+npm run validate:firefox
+```
+
+The AMO upload archive is written to `dist/ManyTweaks-Firefox-1.0.0.zip` (the version follows `src/manifest.json`). It targets Firefox 140+ and declares that no data is collected or transmitted. Test the archive in Firefox before submitting it.
