@@ -2,6 +2,10 @@
 // Needs Playwright: `npm i -D playwright` then `npm run e2e`.
 const { chromium } = require('playwright');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const https = require('https');
+const { execFileSync } = require('child_process');
 const server = require('./server');
 
 const ext = path.resolve(__dirname, '../src');
@@ -14,9 +18,17 @@ const ok = (name, cond, extra = '') => {
 
 (async () => {
   await new Promise((r) => server.listen(8099, r));
+  // youtube.com, linkedin.com and google.com are on Chromium's HSTS preload list, so plain http to them is
+  // refused. Those pages are served over HTTPS (self-signed, errors ignored) on 8443 instead.
+  const certDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-cert-'));
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost',
+    '-keyout', path.join(certDir, 'k.pem'), '-out', path.join(certDir, 'c.pem')], { stdio: 'ignore' });
+  const secure = https.createServer({ key: fs.readFileSync(path.join(certDir, 'k.pem')), cert: fs.readFileSync(path.join(certDir, 'c.pem')) },
+    server.listeners('request')[0]);
+  await new Promise((r) => secure.listen(8443, r));
   const ctx = await chromium.launchPersistentContext('/tmp/mt-e2e-' + Date.now(), {
     headless: false,
-    args: ['--headless=new', `--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--no-sandbox', '--no-proxy-server',
+    args: ['--headless=new', `--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--no-sandbox', '--ignore-certificate-errors', '--no-proxy-server',
       '--autoplay-policy=no-user-gesture-required',
       '--host-resolver-rules=MAP *.test 127.0.0.1, MAP www.youtube.com 127.0.0.1, MAP www.linkedin.com 127.0.0.1, MAP www.google.com 127.0.0.1, MAP csp.test 127.0.0.1']
   });
@@ -65,17 +77,17 @@ const ok = (name, cond, extra = '') => {
 
   // ---- QuickTweaks -----------------------------------------------------------------
   await set({ version: 1, global: {}, sites: { 'www.youtube.com': { quick: { 'yt-ask': true, 'yt-shorts': true } } }, ui: { edgeTab: false } });
-  await go('http://www.youtube.com:8099/yt');
+  await go('https://www.youtube.com:8443/yt');
   ok('Ask button hidden (by label)', (await cs(page, '#askbtn', 'display')) === 'none' || (await cs(page, '#chip', 'display')) === 'none');
   ok('Shorts shelf hidden', (await cs(page, '#shorts', 'display')) === 'none');
   ok('comments stay when their tweak is off', (await cs(page, '#comments', 'display')) !== 'none');
   await set({ version: 1, global: {}, sites: { 'www.youtube.com': { quick: { 'yt-comments': true } } }, ui: { edgeTab: false } });
-  await go('http://www.youtube.com:8099/yt');
+  await go('https://www.youtube.com:8443/yt');
   ok('comments tweak hides comments', (await cs(page, '#comments', 'display')) === 'none');
   ok('other YouTube tweaks stay off', (await cs(page, '#shorts', 'display')) !== 'none');
 
   await set({ version: 1, global: {}, sites: { 'www.linkedin.com': { quick: { 'li-promoted': true } } }, ui: { edgeTab: false } });
-  await go('http://www.linkedin.com:8099/li');
+  await go('https://www.linkedin.com:8443/li');
   ok('Promoted post hidden by its label', (await cs(page, '#post1', 'display')) === 'none');
   ok('normal post stays', (await cs(page, '#post2', 'display')) !== 'none');
 
@@ -96,7 +108,7 @@ const ok = (name, cond, extra = '') => {
   ok('a click still plays it', await page.$eval('#a', (a) => !a.paused));
 
   await set({ version: 1, global: { quick: { 'google-web': true } }, sites: {}, ui: { edgeTab: false } });
-  await page.goto('http://www.google.com:8099/search?q=cats'); await page.waitForTimeout(800);
+  await page.goto('https://www.google.com:8443/search?q=cats'); await page.waitForTimeout(800);
   ok('Google search gets the Web view (udm=14)', page.url().includes('udm=14') && page.url().includes('q=cats'), page.url());
 
   await set({ version: 1, global: { quick: { 'unlock-text': true } }, sites: {}, ui: { edgeTab: false } });
