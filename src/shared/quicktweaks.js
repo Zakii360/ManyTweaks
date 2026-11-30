@@ -191,8 +191,12 @@
       hint: 'Pauses videos that start before you click anything.', run: 'noAutoplay', css: []
     },
     {
-      id: 'unlock-text', sites: [], group: 'Everywhere', name: 'Always allow copy and right-click',
-      hint: 'Overrides pages that block selecting and copying.', run: 'allowCopy', css: []
+      id: 'right-click', sites: [], group: 'Everywhere', name: 'Always allow right-click',
+      hint: 'Stops sites from blocking the right-click menu, so you can save and copy images.', run: 'allowRightClick', css: []
+    },
+    {
+      id: 'unlock-text', sites: [], group: 'Everywhere', name: 'Always allow copy and selecting text',
+      hint: 'Overrides pages that block selecting and copying (also allows right-click).', run: 'allowCopy', css: []
     }
   ];
 

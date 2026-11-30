@@ -253,6 +253,12 @@ footer button{border:0;background:none;color:var(--muted);text-decoration:underl
     ];
   }
 
+  function saveBtn(text, removeBg) {
+    const b = h('button', { class: 'btn', type: 'button' }, text);
+    b.addEventListener('click', () => { api.close(); RT.pickImage(removeBg); });
+    return b;
+  }
+
   function page() {
     return [
       scopeRow(),
@@ -266,7 +272,12 @@ footer button{border:0;background:none;color:var(--muted);text-decoration:underl
       h('h3', {}, 'Readable'),
       check('Underline links', null, 'page.underlineLinks'),
       check('Highlight links', null, 'page.highlightLinks'),
-      check('Allow copy and right-click', 'Overrides pages that block them.', 'page.unlock')
+      check('Allow right-click', 'Stops sites blocking the right-click menu, including on pictures.', 'page.rightClick'),
+      check('Allow copy and selecting text', 'Overrides pages that block them (also allows right-click).', 'page.unlock'),
+      h('h3', {}, 'Pictures'),
+      h('p', { class: 'note' }, 'Save any picture as a PNG, even when the page blocks the right-click menu or covers the picture with an invisible layer.'),
+      h('div', { class: 'btns' }, saveBtn('Save a picture as PNG', false), saveBtn('Save without flat background', true)),
+      h('p', { class: 'note' }, 'You can also right-click a picture and choose "Save as clean PNG".')
     ];
   }
 

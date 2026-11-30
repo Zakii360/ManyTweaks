@@ -104,21 +104,36 @@
   let sheet = null;
   let styleEl = null;
 
-  function writeCss(css) {
+  let noAdopt = false; // test hook: pretend constructed stylesheets are unavailable (as in some Firefox builds)
+
+  // Second choice: ask the background to inject the CSS. It is not subject to the page's CSP.
+  function viaBackground(css) {
     try {
-      if (!sheet) {
-        sheet = new CSSStyleSheet();
-        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-      }
-      sheet.replaceSync(css);
-      return;
-    } catch { /* fall back to a <style> element */ }
+      chrome.runtime.sendMessage({ type: 'mt-css', css }).then((r) => { if (!r || !r.ok) inlineStyle(css); }).catch(() => inlineStyle(css));
+      return true;
+    } catch { return false; }
+  }
+
+  function inlineStyle(css) {
     if (!styleEl) {
       styleEl = document.createElement('style');
       styleEl.id = 'mt-style';
     }
     styleEl.textContent = css;
     if (!styleEl.isConnected) (document.head || document.documentElement).appendChild(styleEl);
+  }
+
+  function writeCss(css) {
+    try {
+      if (noAdopt) throw new Error('adopted stylesheets off');
+      if (!sheet) {
+        sheet = new CSSStyleSheet();
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      }
+      sheet.replaceSync(css);
+      return;
+    } catch { /* fall back */ }
+    if (!viaBackground(css)) inlineStyle(css);
   }
 
   function pageIsDark() {
@@ -141,7 +156,7 @@
 
   // ---- features that need script, not just CSS ---------------------------
 
-  const BLOCKED_EVENTS = ['copy', 'cut', 'paste', 'contextmenu', 'selectstart', 'dragstart'];
+  const BLOCKED_EVENTS = ['copy', 'cut', 'paste', 'selectstart', 'dragstart'];
   const allow = (e) => e.stopImmediatePropagation();
   let unlockOn = false;
 
@@ -151,6 +166,25 @@
     for (const type of BLOCKED_EVENTS) {
       if (on) window.addEventListener(type, allow, true);
       else window.removeEventListener(type, allow, true);
+    }
+  }
+
+  // Right-click: page scripts that call preventDefault on contextmenu never get to run.
+  const RC_EVENTS = ['contextmenu', 'auxclick'];
+  const RC_MOUSE = ['mousedown', 'mouseup', 'pointerdown', 'pointerup'];
+  const rcMouse = (e) => { if (e.button === 2) e.stopImmediatePropagation(); };
+  let rightOn = false;
+
+  function rightClick(on) {
+    if (on === rightOn) return;
+    rightOn = on;
+    for (const type of RC_EVENTS) {
+      if (on) window.addEventListener(type, allow, true);
+      else window.removeEventListener(type, allow, true);
+    }
+    for (const type of RC_MOUSE) {
+      if (on) window.addEventListener(type, rcMouse, true);
+      else window.removeEventListener(type, rcMouse, true);
     }
   }
 
@@ -321,6 +355,7 @@
     setScans(active.flatMap((q) => q.scan || []));
     runBehaviours(runs);
     unlock(on && (p.page.unlock || runs.has('allowCopy')));
+    rightClick(on && (p.page.unlock || p.page.rightClick || runs.has('allowCopy') || runs.has('allowRightClick')));
     noSticky(on && p.page.noSticky);
     autoDismiss(on && p.page.dismissOverlays);
   }
@@ -372,7 +407,8 @@
   };
   E.runtime = RT;
 
-  chrome.storage.local.get(['mt', 'mt_detect']).then((data) => {
+  chrome.storage.local.get(['mt', 'mt_detect', 'mt_debug']).then((data) => {
+    noAdopt = Boolean(data.mt_debug && data.mt_debug.noAdopt);
     state.settings = E.sanitizeSettings(data.mt);
     state.detect = data.mt_detect && typeof data.mt_detect === 'object' ? data.mt_detect : {};
     apply();

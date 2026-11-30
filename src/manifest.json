@@ -5,7 +5,8 @@
   "version": "1.0.0",
   "description": "Change how any website looks: fonts, dark or light mode, hidden elements and more. Saved per site.",
   "minimum_chrome_version": "110",
-  "permissions": ["storage"],
+  "permissions": ["storage", "contextMenus", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "background.js" },
   "action": {
     "default_title": "ManyTweaks",
@@ -23,7 +24,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["shared/engine.js", "shared/quicktweaks.js", "content/core.js", "content/picker.js", "content/panel.js"],
+      "js": ["shared/engine.js", "shared/quicktweaks.js", "content/core.js", "content/picker.js", "content/images.js", "content/panel.js"],
       "run_at": "document_start"
     }
   ],

@@ -153,6 +153,64 @@ const ok = (name, cond, extra = '') => {
   await page.reload(); await page.waitForTimeout(500);
   ok('hidden element stays hidden after reload', (await cs(page, '#ad', 'display')) === 'none');
 
+  // ---- right-click and pictures ------------------------------------------------
+  await sw.evaluate(() => chrome.storage.local.clear());
+  await set({ version: 1, global: {}, sites: {}, ui: { edgeTab: false } });
+  await go('http://plain.test:8099/pics');
+  await page.mouse.click(60, 60, { button: 'right' });
+  ok('page can block right-click by default', (await page.evaluate(() => window.__rc)) === 1);
+  await set({ version: 1, global: {}, sites: { 'plain.test': { page: { rightClick: true } } }, ui: { edgeTab: false } });
+  await go('http://plain.test:8099/pics');
+  await page.mouse.click(60, 60, { button: 'right' });
+  ok('right-click allowed when switched on', (await page.evaluate(() => window.__rc)) === 0);
+  ok('pictures regain pointer events', (await cs(page, '#logo', 'pointerEvents')) === 'auto');
+
+  await set({ version: 1, global: {}, sites: {}, ui: { edgeTab: false } });
+  await go('http://plain.test:8099/pics');
+  const decode = (buf) => page.evaluate(async (b64) => {
+    const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const x = c.getContext('2d'); x.drawImage(bmp, 0, 0);
+    return { w: bmp.width, h: bmp.height, corner: x.getImageData(1, 1, 1, 1).data[3], middle: x.getImageData(bmp.width >> 1, bmp.height >> 1, 1, 1).data[3] };
+  }, buf.toString('base64'));
+  const savePic = async (label, at) => {
+    await page.keyboard.press('Alt+Shift+KeyM'); await page.waitForTimeout(250);
+    await inPanel(() => document.querySelector('mt-panel').shadowRoot.querySelector('nav [data-tab=page]').click());
+    await inPanel((label) => [...document.querySelector('mt-panel').shadowRoot.querySelectorAll('.btn')].find((b) => b.textContent === label).click(), label);
+    await page.waitForTimeout(200);
+    await page.mouse.move(at[0], at[1]);
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.mouse.click(at[0], at[1])]);
+    const buf = require('fs').readFileSync(await dl.path());
+    return { name: dl.suggestedFilename(), buf };
+  };
+  // the cover div sits over the picture, and the picture is from another site
+  const plain = await savePic('Save a picture as PNG', [60, 60]);
+  const info1 = await decode(plain.buf);
+  ok('saves the picture under an invisible cover as a PNG', plain.buf.slice(1, 4).toString() === 'PNG' && plain.name === 'flat.png', plain.name);
+  ok('keeps the original size and background', info1.w === 64 && info1.h === 64 && info1.corner === 255 && info1.middle === 255, JSON.stringify(info1));
+  const noBg = await savePic('Save without flat background', [60, 60]);
+  const info2 = await decode(noBg.buf);
+  ok('removes the flat background but keeps the subject', info2.corner === 0 && info2.middle === 255, JSON.stringify(info2));
+  const logo = await savePic('Save without flat background', [260, 60]);
+  const info3 = await decode(logo.buf);
+  ok('already-transparent picture stays transparent', info3.corner === 0 && info3.middle === 255, JSON.stringify(info3));
+  await page.keyboard.press('Escape');
+  // what the right-click menu item sends
+  await go('http://plain.test:8099/pics');
+  const [menuDl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }),
+    sw.evaluate(async () => { const [t] = await chrome.tabs.query({ url: 'http://plain.test/*' }); await chrome.tabs.sendMessage(t.id, { type: 'save-image', src: 'http://img.test:8099/flat.png', removeBg: true }); })]);
+  const info4 = await decode(require('fs').readFileSync(await menuDl.path()));
+  ok('right-click menu message saves a PNG without background', menuDl.suggestedFilename() === 'flat.png' && info4.corner === 0, JSON.stringify(info4));
+
+  // styles still apply when constructed stylesheets are unavailable (CSP-strict page, Firefox fallback path)
+  await sw.evaluate(() => chrome.storage.local.set({ mt_debug: { noAdopt: true }, mt: { version: 1, global: {}, sites: { 'csp.test': { font: { family: 'Georgia' }, theme: 'dark' } }, ui: { edgeTab: false } } }));
+  await go('http://csp.test:8099/light');
+  ok('background injection applies styles on a strict-CSP page', (await cs(page, '#p', 'fontFamily')).includes('Georgia') && (await cs(page, 'html', 'filter')).includes('invert'));
+  await set({ version: 1, global: {}, sites: { 'csp.test': { theme: 'off' } }, ui: { edgeTab: false } });
+  await page.waitForTimeout(500);
+  ok('swapping injected styles removes the old ones', (await cs(page, 'html', 'filter')) === 'none');
+  await sw.evaluate(() => chrome.storage.local.remove('mt_debug'));
+
   // screenshot for a human look
   await page.keyboard.press('Alt+Shift+KeyM'); await page.waitForTimeout(300);
   await page.screenshot({ path: path.resolve(__dirname, 'panel.png') });

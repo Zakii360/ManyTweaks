@@ -1,8 +1,4 @@
-<div align="center">
-  <h1>ManyTweaks</h1>
-  <img width="128" height="128" alt="ManyTweaks logo" src="https://github.com/user-attachments/assets/da7e9124-5397-45a8-89c5-0679a881a441" />
-</div>
-
+# ManyTweaks
 
 The new "Ask YouTube" button is unwanted. What if you could remove it? ManyTweaks lets you.
 
@@ -19,6 +15,8 @@ There are also QuickTweaks: one-click switches for things people commonly want g
 - **Remove elements.** Click anything to hide it, or pick a whole group of similar items. Undo from the panel.
 - **Page options.** Zoom, max width, no animations, flatten sticky headers, underline or highlight links, hide images, allow copy and paste.
 - **QuickTweaks.** Ready-made switches, grouped by site, each with a "recommended" set.
+- **Save any picture as a clean PNG.** Pick a picture (even one covered by an invisible layer, or on a site that blocks right-click) and it downloads as a PNG: WebP/AVIF/JPEG converted, transparency kept, original size. "Save without flat background" also clears a solid backdrop around a logo or cut-out (only when all four corners agree, so photos are left alone). Also on the right-click menu of any picture: "Save as clean PNG". Pictures from other sites are fetched by the extension, so hotlink-protected CDNs usually still work.
+- **Allow right-click anywhere.** Stops sites from cancelling the context menu and gives pictures their pointer events back. Per site, or as the "Always allow right-click" QuickTweak.
 - **Saved per site or for everywhere.** A site's settings override your global ones. Everything is stored in `chrome.storage.local`. Nothing leaves your device, and there are no network permissions.
 
 Open the panel with **Alt+Shift+M**, the toolbar button, or the small edge tab (can be turned off).
@@ -49,6 +47,7 @@ The browser tests need `npx playwright install chromium` the first time.
 
 - QuickTweak selectors target live sites that change their markup. They are best-effort and will go stale; if one stops working, use the element picker or open an issue.
 - Dark mode is an inversion filter, not a re-theme. It is good on most sites, and the keep-colours groups handle the rest.
+- Saving a picture needs the picture to be an image, canvas, video frame, SVG or CSS background. Pictures drawn inside cross-origin iframes or protected video are not reachable. Flat-background removal is a simple edge fill, not AI cut-out.
 - Works on http and https pages only (not `chrome://` pages or the Chrome Web Store).
 
 ## License

@@ -10,7 +10,32 @@ function wav() {
   return b;
 }
 
+// 64x64 PNG: a red disc on white (flat=true) or on nothing (flat=false)
+function png(flat) {
+  const zlib = require('zlib');
+  const W = 64, raw = Buffer.alloc((W * 4 + 1) * W);
+  for (let y = 0; y < W; y++) {
+    raw[y * (W * 4 + 1)] = 0;
+    for (let x = 0; x < W; x++) {
+      const inside = (x - 32) ** 2 + (y - 32) ** 2 < 18 ** 2;
+      const o = y * (W * 4 + 1) + 1 + x * 4;
+      if (inside) { raw[o] = 220; raw[o + 1] = 30; raw[o + 2] = 30; raw[o + 3] = 255; }
+      else if (flat) { raw[o] = 255; raw[o + 1] = 255; raw[o + 2] = 255; raw[o + 3] = 255; }
+    }
+  }
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcTable[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(W, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
 const pages = {
+  '/pics': `<!doctype html><body style="margin:0;background:#eee">
+<img id="flat" src="http://img.test:8099/flat.png" style="position:absolute;left:20px;top:20px;width:128px;height:128px">
+<div id="cover" style="position:absolute;left:20px;top:20px;width:128px;height:128px"></div>
+<img id="logo" src="/logo.png" style="position:absolute;left:200px;top:20px;width:128px;height:128px;pointer-events:none">
+<script>window.__rc=0;document.addEventListener('contextmenu',e=>{e.preventDefault();window.__rc++});</script></body>`,
   '/light': `<!doctype html><body style="background:#fff;color:#111;font-family:Arial;margin:0">
 <header id="fix" style="position:fixed;top:0;left:0;right:0;height:40px;background:#eee">Fixed bar</header>
 <main style="padding:60px 20px;height:2400px"><p id="p">Hello text</p><code id="code" style="font-family:monospace">code()</code>
@@ -33,6 +58,8 @@ const pages = {
 
 module.exports = http.createServer((req, res) => {
   const path = req.url.split('?')[0];
+  if (path === '/flat.png') { res.setHeader('content-type', 'image/png'); return res.end(png(true)); }
+  if (path === '/logo.png') { res.setHeader('content-type', 'image/png'); return res.end(png(false)); }
   if (path === '/a.wav') { res.setHeader('content-type', 'audio/wav'); return res.end(wav()); }
   const html = pages[path];
   if (!html) { res.statusCode = 404; return res.end('not found'); }

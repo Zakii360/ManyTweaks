@@ -19,3 +19,5 @@ button.main { background: var(--acc); color: var(--accfg); font-weight: 600; }
 .hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .error { color: var(--bad); margin: 8px 0 0; }
 .credit a { color: inherit; }
+.perm { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: #fff4d6; color: #5c4400; font-size: 13px; }
+.perm p { margin: 0 0 6px; }

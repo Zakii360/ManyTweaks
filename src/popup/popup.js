@@ -32,4 +32,19 @@ $('open').onclick = async () => {
 };
 $('manage').onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };
 
+// Firefox leaves website access switched off until the person grants it.
+const ORIGINS = ['http://*/*', 'https://*/*'];
+async function checkAccess() {
+  try {
+    if (await chrome.permissions.contains({ origins: ORIGINS })) return;
+  } catch { return; }
+  $('perm').hidden = false;
+}
+$('grant').onclick = async () => {
+  try {
+    if (await chrome.permissions.request({ origins: ORIGINS })) { $('perm').hidden = true; load(); }
+  } catch { /* declined */ }
+};
+
+checkAccess();
 load();

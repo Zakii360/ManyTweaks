@@ -30,6 +30,7 @@
       underlineLinks: false,
       highlightLinks: false,
       unlock: false,         // allow copy, selection and right-click
+      rightClick: false,     // allow right-click (and the image menu) only
       dismissOverlays: false
     },
     dark: {
@@ -120,7 +121,7 @@
     const g = out.page;
     g.zoom = clamp(g.zoom, 30, 300, 100);
     g.maxWidth = g.maxWidth === 0 ? 0 : clamp(g.maxWidth, 360, 3000, 0);
-    for (const k of ['noAnimations', 'noSticky', 'hideImages', 'underlineLinks', 'highlightLinks', 'unlock', 'dismissOverlays']) g[k] = Boolean(g[k]);
+    for (const k of ['noAnimations', 'noSticky', 'hideImages', 'underlineLinks', 'highlightLinks', 'unlock', 'rightClick', 'dismissOverlays']) g[k] = Boolean(g[k]);
     out.dark.images = out.dark.images !== false;
     out.dark.keep = (Array.isArray(out.dark.keep) ? out.dark.keep : []).filter(safeSelector).slice(0, 100);
     out.quick = cleanQuick(out.quick);
@@ -221,7 +222,12 @@
     if (g.hideImages) rules.push('img,picture,video,svg image,[style*="background-image"]{visibility:hidden!important}');
     if (g.underlineLinks) rules.push('a[href]{text-decoration:underline!important}');
     if (g.highlightLinks) rules.push('a[href]{background-color:rgba(255,224,0,.35)!important;color:inherit}');
-    if (g.unlock || (opts.quick || []).some((q) => q.run === 'allowCopy')) rules.push('*{-webkit-user-select:text!important;user-select:text!important}');
+    const runs = (opts.quick || []).map((q) => q.run);
+    if (g.unlock || runs.includes('allowCopy')) rules.push('*{-webkit-user-select:text!important;user-select:text!important}');
+    // Pages stop right-click on pictures with pointer-events:none; give them back.
+    if (g.unlock || g.rightClick || runs.includes('allowCopy') || runs.includes('allowRightClick')) {
+      rules.push('img,picture,video,canvas,svg{pointer-events:auto!important;-webkit-user-drag:auto!important;-webkit-touch-callout:default!important}');
+    }
 
     for (const sel of p.hidden) rules.push(`${sel}{display:none!important}`);
     for (const q of opts.quick || []) for (const sel of q.css || []) if (safeSelector(sel)) rules.push(`${sel}{display:none!important}`);
