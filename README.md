@@ -1,5 +1,9 @@
 # ManyTweaks
 
+[![Available on Firefox Add-ons](https://cdn.simpleicons.org/firefoxbrowser)](https://addons.mozilla.org/en-US/firefox/addon/manytweaks/)
+
+
+
 The new "Ask YouTube" button is unwanted. What if you could remove it? ManyTweaks lets you.
 
 Want LinkedIn in dark mode, but every extension that claims to do it ruins the layout? ManyTweaks flips the page and lets you mark the groups of elements that should keep their own colours, so the UI reacts correctly.
