@@ -28,6 +28,8 @@ const ok = (name, cond, extra = '') => {
   await new Promise((r) => secure.listen(8443, r));
   const ctx = await chromium.launchPersistentContext('/tmp/mt-e2e-' + Date.now(), {
     headless: false,
+    // Playwright disables extensions by default; remove that flag so Chromium can load MV3.
+    ignoreDefaultArgs: ['--disable-extensions'],
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--no-sandbox', '--ignore-certificate-errors', '--no-proxy-server',
       '--autoplay-policy=no-user-gesture-required',
       '--host-resolver-rules=MAP *.test 127.0.0.1, MAP www.youtube.com 127.0.0.1, MAP www.linkedin.com 127.0.0.1, MAP www.google.com 127.0.0.1, MAP csp.test 127.0.0.1']
