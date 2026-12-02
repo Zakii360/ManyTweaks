@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ManyTweaks",
   "short_name": "ManyTweaks",
-  "version": 2.0.0",
+  "version": "2.0.0",
   "description": "Change how any website looks: fonts, dark or light mode, hidden elements and more. Saved per site.",
   "minimum_chrome_version": "110",
   "permissions": ["storage", "contextMenus", "scripting"],

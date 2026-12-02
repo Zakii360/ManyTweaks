@@ -17,6 +17,9 @@ const ok = (name, cond, extra = '') => {
 };
 
 (async () => {
+  // A broken manifest makes headed Chromium hang at launch with no message, so check it first.
+  try { JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8')); }
+  catch (e) { console.log('HARNESS ERROR src/manifest.json is not valid JSON: ' + e.message); process.exit(2); }
   await new Promise((r) => server.listen(8099, r));
   // youtube.com, linkedin.com and google.com are on Chromium's HSTS preload list, so plain http to them is
   // refused. Those pages are served over HTTPS (self-signed, errors ignored) on 8443 instead.
@@ -28,6 +31,7 @@ const ok = (name, cond, extra = '') => {
   await new Promise((r) => secure.listen(8443, r));
   const ctx = await chromium.launchPersistentContext('/tmp/mt-e2e-' + Date.now(), {
     headless: false,
+    timeout: 60000,
     // Playwright disables extensions by default; remove that flag so Chromium can load MV3.
     ignoreDefaultArgs: ['--disable-extensions'],
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--no-sandbox', '--ignore-certificate-errors', '--no-proxy-server',
