@@ -1,7 +1,7 @@
 # ManyTweaks
 
 [![Available on Firefox Add-ons](https://cdn.simpleicons.org/firefoxbrowser)](https://addons.mozilla.org/en-US/firefox/addon/manytweaks/)
-
+### Watch the trailer! [Trailer](https://www.youtube.com/watch?v=iq5LP6wC_S4)
 
 
 The new "Ask YouTube" button is unwanted. What if you could remove it? ManyTweaks lets you.
