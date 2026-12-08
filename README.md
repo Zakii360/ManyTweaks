@@ -1,4 +1,7 @@
-# ManyTweaks
+<div align="center">
+  <h1>ManyTweaks</h1>
+  <img width="128" height="128" alt="WeBlock logo" src="https://github.com/Zakii360/ManyTweaks/blob/master/src/icons/icon128.png?raw=true" />
+</div>
 
 ### Download on Mozilla FireFox! [Download](https://addons.mozilla.org/en-US/firefox/addon/manytweaks/)
 ### Watch the trailer! [Trailer](https://www.youtube.com/watch?v=iq5LP6wC_S4)
