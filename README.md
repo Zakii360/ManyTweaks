@@ -4,6 +4,7 @@
 </div>
 
 <div align="center">
+   <p>Install ManyTweaks for free by clicking the FireFox logo!</p>
   <a href="https://addons.mozilla.org/en-US/firefox/addon/manytweaks/" aria-label="Install ManyTweaks for Firefox"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg" width="48" height="48" alt="Firefox"></a>
   <br>
   <a href="https://www.youtube.com/watch?v=iq5LP6wC_S4"><img src="https://img.youtube.com/vi/iq5LP6wC_S4/hqdefault.jpg" width="640" alt="Watch the ManyTweaks trailer"></a>
