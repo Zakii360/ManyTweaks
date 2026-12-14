@@ -3,8 +3,11 @@
   <img width="128" height="128" alt="ManyTweaks logo" src="https://github.com/Zakii360/ManyTweaks/blob/master/src/icons/icon128.png?raw=true" />
 </div>
 
-### Download on Mozilla FireFox! [Download](https://addons.mozilla.org/en-US/firefox/addon/manytweaks/)
-### Watch the trailer! [Trailer](https://www.youtube.com/watch?v=iq5LP6wC_S4)
+<div align="center">
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/manytweaks/" aria-label="Install ManyTweaks for Firefox"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg" width="48" height="48" alt="Firefox"></a>
+  <br>
+  <a href="https://www.youtube.com/watch?v=iq5LP6wC_S4"><img src="https://img.youtube.com/vi/iq5LP6wC_S4/hqdefault.jpg" width="640" alt="Watch the ManyTweaks trailer"></a>
+</div>
 
 
 The new "Ask YouTube" button is unwanted. What if you could remove it? ManyTweaks lets you.
