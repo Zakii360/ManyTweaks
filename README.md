@@ -1,17 +1,20 @@
 <div align="center">
   <h1>ManyTweaks</h1>
   <img width="128" height="128" alt="ManyTweaks logo" src="https://github.com/Zakii360/ManyTweaks/blob/master/src/icons/icon128.png?raw=true" />
-</div>
-
-<div align="center">
-   <p>Install ManyTweaks for free by clicking the FireFox logo!</p>
-  <a href="https://addons.mozilla.org/en-US/firefox/addon/manytweaks/" aria-label="Install ManyTweaks for Firefox"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg" width="48" height="48" alt="Firefox"></a>
-  <br>
+  <p>Change how websites look and behave, with settings saved per site.</p>
+  <p>
+    <a href="https://github.com/Zakii360/ManyTweaks/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Zakii360/ManyTweaks/actions/workflows/build.yml/badge.svg?branch=master"></a>
+    <a href="https://img.shields.io/amo/v/manytweaks"><img alt="Firefox Add-ons version" src="https://img.shields.io/amo/v/manytweaks"></a>
+    <a href="https://github.com/Zakii360/ManyTweaks/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/Zakii360/ManyTweaks?include_prereleases&label=release"></a>
+  </p>
+  <p>
+    <a href="https://github.com/Zakii360/ManyTweaks/releases">Chrome ZIP</a>
+    · <a href="https://addons.mozilla.org/en-US/firefox/addon/manytweaks/">Install in Firefox</a>
+  </p>
   <a href="https://www.youtube.com/watch?v=iq5LP6wC_S4"><img src="https://img.youtube.com/vi/iq5LP6wC_S4/hqdefault.jpg" width="640" alt="Watch the ManyTweaks trailer"></a>
 </div>
 
-
-The new "Ask YouTube" button is unwanted. What if you could remove it? ManyTweaks lets you.
+ManyTweaks changes site appearance without changing the site's source. Set fonts, dark or light mode, page width, hidden elements and QuickTweaks, then keep the choices on your device for that site.
 
 Want LinkedIn in dark mode, but every extension that claims to do it ruins the layout? ManyTweaks flips the page and lets you mark the groups of elements that should keep their own colours, so the UI reacts correctly.
 
@@ -32,14 +35,24 @@ There are also QuickTweaks: one-click switches for things people commonly want g
 
 Open the panel with **Alt+Shift+M**, the toolbar button, or the small edge tab (can be turned off).
 
-## Install (unpacked)
+## Install
 
-```
+### Chrome
+
+Download the Chrome ZIP from [GitHub Releases](https://github.com/Zakii360/ManyTweaks/releases), extract it, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked** on the extracted folder.
+
+### Firefox
+
+[Install from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/manytweaks/). The [AMO-ready Firefox ZIP](https://github.com/Zakii360/ManyTweaks/releases) is also published for temporary testing and submission.
+
+### Build from source
+
+```sh
 npm install
-npm run build        # writes dist/ManyTweaks-<version>.zip
+npm run build        # Chrome ZIP in dist/
+npm run build:firefox
+npm run validate:firefox
 ```
-
-Or load `src/` directly: `chrome://extensions` → Developer mode → Load unpacked.
 
 ## Test
 
