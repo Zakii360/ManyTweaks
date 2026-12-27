@@ -39,7 +39,7 @@ Open the panel with **Alt+Shift+M**, the toolbar button, or the small edge tab (
 
 ### Chrome
 
-Download the Chrome ZIP from [GitHub Releases](https://github.com/Zakii360/ManyTweaks/releases), extract it, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked** on the extracted folder.
+Download the Chrome ZIP from [GitHub Releases](https://github.com/Zakii360/ManyTweaks/releases). To publish the current source version, run the [Build workflow](https://github.com/Zakii360/ManyTweaks/actions/workflows/build.yml) manually on `master`. Extract the ZIP, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked** on the extracted folder.
 
 ### Firefox
 
